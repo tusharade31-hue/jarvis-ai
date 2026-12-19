@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#06101f;color:white;
+ font-family:Arial;text-align:center;padding:25px 18px;
+}
+h1{color:#20d9ff;font-size:32px}
+p{color:#a9c9dc}
+.mic{
+ width:145px;height:145px;border-radius:50%;
+ border:3px solid #16d9ff;background:#102c48;
+ color:#20d9ff;font-size:55px;margin:35px auto;
+ box-shadow:0 0 35px #008cff;
+}
+button{cursor:pointer}
+.card{
+ background:#10233a;padding:18px;border-radius:15px;
+ margin:15px 0;text-align:left;
+}
+#status{color:#20d9ff;font-size:18px}
+#heard{color:#fff;min-height:30px}
+.small{font-size:13px;color:#9bb4c9}
+</style>
+</head>
+<body>
+<h1>JARVIS AI</h1>
+<p>Your Personal Voice Assistant</p>
+
+<div class="card">
+ <h3>Assistant Status</h3>
+ <div id="status">Ready to listen</div>
+</div>
+
+<button class="mic" onclick="listen()">🎙️</button>
+<h3>Tap microphone and speak</h3>
+
+<div class="card">
+ <h3>You said:</h3>
+ <div id="heard">Waiting for your command...</div>
+</div>
+
+<div class="card">
+ <h3>Try these commands</h3>
+ <p>• Hello Jarvis</p>
+ <p>• Open YouTube</p>
+ <p>• Open Google</p>
+ <p>• What is your name?</p>
+</div>
+
+<p class="small">Voice recognition requires microphone permission and a supported browser.</p>
+
+<script>
+function speak(message){
+ document.getElementById("status").innerText=message;
+ let voice=new SpeechSynthesisUtterance(message);
+ voice.lang="hi-IN";
+ speechSynthesis.speak(voice);
+}
+
+function listen(){
+ const Recognition=window.SpeechRecognition ||
+                  window.webkitSpeechRecognition;
+ if(!Recognition){
+  speak("Your browser does not support voice recognition.");
+  return;
+ }
+ const r=new Recognition();
+ r.lang="hi-IN";
+ r.interimResults=false;
+ r.onstart=()=>document.getElementById("status").innerText="Listening...";
+ r.onresult=(event)=>{
+  let command=event.results[0][0].transcript.toLowerCase();
+  document.getElementById("heard").innerText=command;
+  runCommand(command);
+ };
+ r.onerror=()=>speak("Microphone permission or voice recognition error.");
+ r.onend=()=>{};
+ r.start();
+}
+
+function runCommand(command){
+ if(command.includes("youtube")){
+  speak("Opening YouTube");
+  window.open("https://youtube.com","_blank");
+ }else if(command.includes("google")){
+  speak("Opening Google");
+  window.open("https://google.com","_blank");
+ }else if(command.includes("hello") ||
+          command.includes("नमस्ते")){
+  speak("Hello! I am Jarvis. How can I help you?");
+ }else if(command.includes("name") ||
+          command.includes("नाम")){
+  speak("My name is Jarvis AI.");
+ }else{
+  speak("I heard you. This command is not available yet.");
+ }
+}
+</script>
+</body>
+</html>
